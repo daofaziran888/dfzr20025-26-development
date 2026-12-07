@@ -30,6 +30,22 @@ class Store:
     def connect(self):
         return sqlite3.connect(self.path, timeout=10)
 
+    def reset_for_runtime(self) -> None:
+        """按当前 WORKBENCH_DB 环境变量重建存储（测试隔离用，业务代码不应调用）。"""
+        self.path = Path(os.environ.get("WORKBENCH_DB", "runtime/workbench.sqlite3"))
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self.connect()) as db, db:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS modules (name TEXT PRIMARY KEY, records TEXT NOT NULL)"
+            )
+            db.executemany(
+                "INSERT OR IGNORE INTO modules VALUES (?,?)",
+                [
+                    (name, json.dumps(rows, ensure_ascii=False))
+                    for name, rows in SEED_ROWS.items()
+                ],
+            )
+
     @contextmanager
     def edit(self, module):
         with closing(self.connect()) as db, db:

@@ -39,6 +39,10 @@ class ZoneInput(Intake):
 
 class ReserveInput(Intake):
     '管理各矿区的储量评估报告。'
+    field_0: str | None = Field(
+        alias='材料编号',
+        default=None,
+    )
     field_1: str = Field(
         alias='矿区编号',
         min_length=1,
@@ -71,6 +75,10 @@ class ReserveInput(Intake):
 
 class PlanInput(Intake):
     '登记审核各矿区开采设计方案。'
+    field_0: str | None = Field(
+        alias='申请号',
+        default=None,
+    )
     field_1: str = Field(
         alias='矿区编号',
         min_length=1,
@@ -97,6 +105,10 @@ class PlanInput(Intake):
     )
     field_7: str | None = Field(
         alias='审核状态',
+        default=None,
+    )
+    field_8: str | None = Field(
+        alias='经办人',
         default=None,
     )
 

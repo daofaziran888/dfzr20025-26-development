@@ -29,3 +29,24 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class WithdrawPayload(BaseModel):
+    reason: str | None = None
+    operator: str | None = None
+
+
+class ReissuePayload(BaseModel):
+    values: dict[str, Any] = Field(default_factory=dict)
+    operator: str | None = None
+
+
+class LinkReservePayload(BaseModel):
+    reserve_id: int
+    application_no: str | None = None
+    handler: str | None = None
+
+
+class RenewDecisionPayload(BaseModel):
+    decision: str | None = None
+    handler: str | None = None

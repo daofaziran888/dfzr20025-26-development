@@ -94,5 +94,10 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    action = payload.action.strip()
+    # 储量评估的撤回走撤回登记流程：保留使用历史并登记受影响方案的办理依据。
+    if module == "reserve" and action == "撤回记录":
+        entry, message = service.withdraw(entry_id, reason=payload.remark)
+        return ActionResult(ok=entry is not None, message=message, entry=entry)
+    entry, message = service.run_action(entry_id, action)
     return ActionResult(ok=entry is not None, message=message, entry=entry)
